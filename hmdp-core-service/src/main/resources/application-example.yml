@@ -1,0 +1,7 @@
+spring:
+  data:
+    redis:
+      host: 127.0.0.1           # 修改为你的 Redis 地址
+      password: your_password   # 修改为你的 Redis 密码
+  kafka:
+    bootstrap-servers: localhost:9092   # 修改为你的 Kafka 地址
