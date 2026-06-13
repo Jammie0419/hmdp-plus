@@ -10,6 +10,7 @@ import {
   indexAddLike,
   indexQueryBlogById
 } from '@/api/user'
+import { getFollowBlogs } from '@/api/user'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -80,20 +81,20 @@ const queryUserInfo = () => {
 const queryBlogsOfFollow = (clear) => {
   if (clear) {
     params.offset = 0
-    params.minTime = new Date().getTime() + 1
+    params.minTime = 0
   }
-  const { offset: os } = params
+  const { offset: os, minTime: lastId } = params
 
-  // 查询关注的用户的博客
-  indexQueryHotBlogsScroll(os)
+  // 查询关注的人的博客
+  getFollowBlogs(lastId, os)
     .then(({ data }) => {
       if (!data) {
         return
       }
-      const { list, ...newParams } = data
-      list.forEach((b) => (b.img = b.images.split(',')[0]))
+      const list = data.list || data
+      list.forEach((b) => (b.img = b.images?.split(',')[0] || ''))
       blogs2.value = clear ? list : blogs2.value.concat(list)
-      Object.assign(params, newParams)
+      params.offset += list.length
     })
     .catch(() => {
       ElMessage.error('获取关注博客失败')
